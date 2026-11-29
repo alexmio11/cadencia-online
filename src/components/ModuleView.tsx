@@ -43,7 +43,7 @@ export function ModuleView({ module, profile, progress, onBack, onUpdated }: Pro
   );
 
   const handleSubmit = useCallback(
-    (correct: boolean, responseMs: number) => {
+    (correct: boolean, responseMs: number): number => {
       const p = localProgress.current;
       const prof = localProfile.current;
       const maxMs = 8000;
@@ -70,6 +70,8 @@ export function ModuleView({ module, profile, progress, onBack, onUpdated }: Pro
           onUpdated(np, npr);
         })
         .catch((e) => console.error('recordExercise failed', e));
+
+      return upd.xpEarned;
     },
     [module, onUpdated]
   );

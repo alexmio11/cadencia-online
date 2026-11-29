@@ -18,6 +18,31 @@ function diatonicNameFromPc(pc: number): string | null {
 }
 
 // ============================================================
+// Anti-repetition: per-module memory of the last generated item.
+// Each generator receives a "signature" describing what it produced so the
+// next call can avoid repeating the exact same exercise twice in a row.
+// ============================================================
+
+const lastSignature: Record<string, string> = {};
+
+// Try up to `maxAttempts` times to produce an item whose signature differs
+// from the previously recorded one for `key`.
+function generateAvoidingRepeat<T>(key: string, make: () => { sig: string; value: T }, maxAttempts = 6): T {
+  const prev = lastSignature[key];
+  for (let i = 0; i < maxAttempts; i++) {
+    const { sig, value } = make();
+    if (sig !== prev) {
+      lastSignature[key] = sig;
+      return value;
+    }
+  }
+  // Fallback: accept whatever we got.
+  const { sig, value } = make();
+  lastSignature[key] = sig;
+  return value;
+}
+
+// ============================================================
 // Lectura de Partitura (Sight-Reading)
 // ============================================================
 
@@ -39,6 +64,13 @@ const TREBLE_DIATONIC_MIDIS: number[] = [
 ];
 
 export function makeLecturaExercise(difficulty: number): LecturaExercise {
+  return generateAvoidingRepeat('lectura', () => {
+    const ex = makeLecturaRaw(difficulty);
+    return { sig: `l${ex.note}`, value: ex };
+  });
+}
+
+function makeLecturaRaw(difficulty: number): LecturaExercise {
   const tier = difficulty < 2.5 ? 0 : difficulty < 5 ? 1 : difficulty < 7.5 ? 2 : 3;
 
   if (tier === 0) {
@@ -121,6 +153,14 @@ const INTERVAL_DEFS: { steps: number; name: string }[] = [
 ];
 
 export function makeAuditivoExercise(difficulty: number): AuditivoExercise {
+  return generateAvoidingRepeat('auditivo', () => {
+    const ex = makeAuditivoRaw(difficulty);
+    // Signature by kind + answer so the same "question+answer" doesn't repeat.
+    return { sig: `a${ex.kind}:${ex.answerIndex}:${ex.notes.join('-')}`, value: ex };
+  });
+}
+
+function makeAuditivoRaw(difficulty: number): AuditivoExercise {
   const tier = difficulty < 2.5 ? 0 : difficulty < 5 ? 1 : difficulty < 7.5 ? 2 : 3;
   const root = 60;
 
@@ -209,6 +249,13 @@ export interface ArmarExercise {
 }
 
 export function makeArmarExercise(difficulty: number): ArmarExercise {
+  return generateAvoidingRepeat('armar', () => {
+    const ex = makeArmarRaw(difficulty);
+    return { sig: `r${ex.holeIndex}:${ex.answerNote}:${ex.fullMelody.join('-')}`, value: ex };
+  });
+}
+
+function makeArmarRaw(difficulty: number): ArmarExercise {
   const tier = difficulty < 2.5 ? 0 : difficulty < 5 ? 1 : difficulty < 7.5 ? 2 : 3;
   const root = 60;
 
@@ -216,8 +263,8 @@ export function makeArmarExercise(difficulty: number): ArmarExercise {
   const motifs: number[][] = [
     [0, 2, 4, 2],            // Do Mi Sol Mi
     [0, 2, 4, 5, 4, 2, 0],   // Do Mi Sol La Sol Mi Do
-    [0, 4, 7, 4, 2, 0],      // arpeggio + resolution
-    [0, 2, 4, 5, 7, 5, 4, 2, 0], // longer
+    [0, 4, 7, 4, 2, 0],      // arpegio + resolución
+    [0, 2, 4, 5, 7, 5, 4, 2, 0], // más largo
   ];
   const motifOffsets = motifs[Math.min(tier, motifs.length - 1)];
   const melody = motifOffsets.map((o) => root + o);
