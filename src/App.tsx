@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Music2, Loader2 } from 'lucide-react';
+import { Music2, Loader2, BookOpen, Info, Mail, Shield, FileText, Home } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { ensureProfile, loadModuleProgress } from '@/lib/progress';
 import type { Profile, ModuleProgress } from '@/lib/progress';
 import type { ModuleKey } from '@/lib/difficulty';
 import { Dashboard } from '@/components/Dashboard';
 import { ModuleView } from '@/components/ModuleView';
+import { TheoryGuide } from '@/components/TheoryGuide';
+import { ContactPage, AboutPage, PrivacyPage, TermsPage } from '@/components/InfoPages';
 
-type View = { kind: 'dashboard' } | { kind: 'module'; module: ModuleKey };
+type View =
+  | { kind: 'dashboard' }
+  | { kind: 'module'; module: ModuleKey }
+  | { kind: 'guide' }
+  | { kind: 'about' }
+  | { kind: 'contact' }
+  | { kind: 'privacy' }
+  | { kind: 'terms' };
 
 function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -38,6 +47,11 @@ function App() {
     };
   }, []);
 
+  // Scroll to top whenever the view changes.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [view]);
+
   function handleUpdated(np: Profile, npr: ModuleProgress) {
     setProfile(np);
     setProgress((prev) => (prev ? { ...prev, [npr.module]: npr } : prev));
@@ -49,8 +63,23 @@ function App() {
     { key: 'armar', label: 'Armar' },
   ];
 
+  const footerLinks: { label: string; icon: React.ReactNode; view: View }[] = [
+    { label: 'Inicio', icon: <Home className="h-4 w-4" />, view: { kind: 'dashboard' } },
+    { label: 'Guía de Teoría', icon: <BookOpen className="h-4 w-4" />, view: { kind: 'guide' } },
+    { label: 'Sobre Nosotros', icon: <Info className="h-4 w-4" />, view: { kind: 'about' } },
+    { label: 'Contacto', icon: <Mail className="h-4 w-4" />, view: { kind: 'contact' } },
+    { label: 'Política de Privacidad', icon: <Shield className="h-4 w-4" />, view: { kind: 'privacy' } },
+    { label: 'Términos y Condiciones', icon: <FileText className="h-4 w-4" />, view: { kind: 'terms' } },
+  ];
+
+  function isActive(v: View): boolean {
+    if (view.kind !== v.kind) return false;
+    if (view.kind === 'module' && v.kind === 'module') return view.module === v.module;
+    return true;
+  }
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       {/* Decorative background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -top-40 -left-32 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl" />
@@ -77,7 +106,13 @@ function App() {
               onClick={() => setView({ kind: 'dashboard' })}
               className={cn('px-3 py-1.5 rounded-lg text-sm font-medium transition-colors', view.kind === 'dashboard' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50')}
             >
-              Panel
+              Inicio
+            </button>
+            <button
+              onClick={() => setView({ kind: 'guide' })}
+              className={cn('px-3 py-1.5 rounded-lg text-sm font-medium transition-colors', view.kind === 'guide' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50')}
+            >
+              Guía de Teoría
             </button>
             {navItems.map((m) => (
               <button
@@ -104,7 +139,7 @@ function App() {
       </header>
 
       {/* Main */}
-      <main className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {loading && (
           <div className="flex flex-col items-center justify-center py-32 text-slate-400">
             <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
@@ -119,33 +154,64 @@ function App() {
         )}
 
         {!loading && !error && profile && progress && (
-          view.kind === 'dashboard' ? (
-            <Dashboard
-              profile={profile}
-              progress={progress}
-              onPick={(m) => setView({ kind: 'module', module: m })}
-            />
-          ) : (
-            <ModuleView
-              module={view.module}
-              profile={profile}
-              progress={progress[view.module]}
-              onBack={() => setView({ kind: 'dashboard' })}
-              onUpdated={handleUpdated}
-            />
-          )
+          <>
+            {view.kind === 'dashboard' && (
+              <Dashboard
+                profile={profile}
+                progress={progress}
+                onPick={(m) => setView({ kind: 'module', module: m })}
+              />
+            )}
+            {view.kind === 'module' && (
+              <ModuleView
+                module={view.module}
+                profile={profile}
+                progress={progress[view.module]}
+                onBack={() => setView({ kind: 'dashboard' })}
+                onUpdated={handleUpdated}
+              />
+            )}
+            {view.kind === 'guide' && <TheoryGuide />}
+            {view.kind === 'about' && <AboutPage />}
+            {view.kind === 'contact' && <ContactPage />}
+            {view.kind === 'privacy' && <PrivacyPage />}
+            {view.kind === 'terms' && <TermsPage />}
+          </>
         )}
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 py-8 text-center text-xs text-slate-500">
-        <p>Cadencia — teoría musical gamificada y gratuita. Siempre gratis, gracias a la publicidad.</p>
+      <footer className="relative z-10 border-t border-slate-800/60 bg-slate-950/60 mt-auto">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 mb-6">
+            {footerLinks.map((link) => (
+              <button
+                key={link.label}
+                onClick={() => setView(link.view)}
+                className={cn(
+                  'flex items-center gap-2 text-sm transition-colors text-left',
+                  isActive(link.view) ? 'text-amber-400 font-semibold' : 'text-slate-400 hover:text-slate-100'
+                )}
+              >
+                <span className="text-slate-500">{link.icon}</span>
+                {link.label}
+              </button>
+            ))}
+          </div>
+          <div className="border-t border-slate-800/60 pt-5 text-center text-xs text-slate-500 space-y-1">
+            <p>Cadencia — teoría musical gamificada y gratuita. Siempre gratis, gracias a la publicidad.</p>
+            <p>
+              © 2026 Cadencia. Todos los derechos reservados.
+            </p>
+          </div>
+        </div>
       </footer>
 
       {/* Mobile bottom nav */}
       <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-800 bg-slate-950/90 backdrop-blur-md">
-        <div className="grid grid-cols-4">
-          <MobileTab active={view.kind === 'dashboard'} onClick={() => setView({ kind: 'dashboard' })} label="Panel" />
+        <div className="grid grid-cols-5">
+          <MobileTab active={view.kind === 'dashboard'} onClick={() => setView({ kind: 'dashboard' })} label="Inicio" />
+          <MobileTab active={view.kind === 'guide'} onClick={() => setView({ kind: 'guide' })} label="Guía" />
           {navItems.map((m) => (
             <MobileTab
               key={m.key}
@@ -166,7 +232,7 @@ function MobileTab({ active, onClick, label }: { active: boolean; onClick: () =>
   return (
     <button
       onClick={onClick}
-      className={cn('py-3 text-xs font-medium transition-colors', active ? 'text-amber-400' : 'text-slate-400')}
+      className={cn('py-3 text-[11px] font-medium transition-colors', active ? 'text-amber-400' : 'text-slate-400')}
     >
       {label}
     </button>
