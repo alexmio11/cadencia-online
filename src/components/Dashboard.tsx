@@ -1,9 +1,8 @@
-import { Music4, Ear, Activity, Trophy, Flame, Zap, Target, TrendingUp, ChevronRight, ClipboardList } from 'lucide-react';
+import { Music4, Ear, Trophy, Flame, Zap, Target, TrendingUp, ChevronRight, ClipboardList, GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { progressToNextLevel } from '@/lib/difficulty';
 import type { Profile, ModuleProgress } from '@/lib/progress';
 import type { ModuleKey } from '@/lib/difficulty';
-import { AdSlot } from './AdSlot';
 
 interface Props {
   profile: Profile;
@@ -62,7 +61,7 @@ export function Dashboard({ profile, progress, onPick }: Props) {
                   <Trophy className="h-3.5 w-3.5" /> Nivel {lvl.level}
                 </span>
                 <span className="pill bg-orange-500/15 text-orange-300 ring-1 ring-orange-500/30">
-                  <Flame className="h-3.5 w-3.5" /> {profile.streak_days} días de racha
+                  <Flame className="h-3.5 w-3.5" /> {profile.streak_days} {profile.streak_days === 1 ? 'día' : 'días'} de racha
                 </span>
                 <span className="pill bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30">
                   <Zap className="h-3.5 w-3.5" /> {profile.total_xp} XP
@@ -151,15 +150,43 @@ export function Dashboard({ profile, progress, onPick }: Props) {
         })}
       </div>
 
-      {/* Banner ad */}
-      <AdSlot variant="banner" />
-
       {/* Stats footer */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <StatCard label="XP total" value={profile.total_xp} icon={<Zap className="h-5 w-5 text-amber-400" />} />
         <StatCard label="Mejor racha" value={Math.max(...Object.values(progress).map((p) => p.best_streak), 0)} icon={<Flame className="h-5 w-5 text-orange-400" />} />
         <StatCard label="Ejercicios" value={totalExercises} icon={<TrendingUp className="h-5 w-5 text-sky-400" />} />
         <StatCard label="Precisión" value={`${overallAcc}%`} icon={<Target className="h-5 w-5 text-emerald-400" />} />
+      </div>
+
+      {/* Educational introduction */}
+      <div className="card p-6 sm:p-8">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-cyan-500/10 ring-1 ring-sky-500/30">
+            <GraduationCap className="h-5 w-5 text-sky-400" />
+          </div>
+          <h2 className="text-lg font-bold">¿Cómo te ayuda Cadencia?</h2>
+        </div>
+        <div className="space-y-4 text-sm text-slate-300 leading-relaxed">
+          <p>
+            Cadencia es una plataforma de teoría musical gamificada que convierte el aprendizaje en una
+            experiencia interactiva. Mediante ejercicios visuales y auditivos, los estudiantes desarrollan
+            habilidades fundamentales como la lectura a primera vista, el reconocimiento de intervalos y la
+            construcción de melodías, todo a su propio ritmo.
+          </p>
+          <p>
+            El modo de <strong className="text-slate-100">Lectura de Partitura</strong> entrena la
+            identificación de notas en el pentagrama con Clave de Sol, desde las notas básicas hasta líneas
+            adicionales y alteraciones. El <strong className="text-slate-100">Entrenamiento Auditivo</strong>
+            afina el oído con notas, intervalos melódicos y acordes, mientras que <strong className="text-slate-100">Armar la Partitura</strong>
+            desafía al estudiante a completar melodías incompletas, reforzando la comprensión de las relaciones
+            entre notas.
+          </p>
+          <p>
+            Cada ejercicio ajusta su dificultad automáticamente según tu desempeño, de modo que siempre estés
+            en el nivel adecuado para progresar sin frustrarte. Practica unos minutos al día, acumula puntos
+            de experiencia, sube de nivel y mantén tu racha para construir una base sólida en teoría musical.
+          </p>
+        </div>
       </div>
     </div>
   );
