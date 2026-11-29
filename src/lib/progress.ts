@@ -1,7 +1,14 @@
-import { supabase } from './supabase';
 import type { ModuleKey } from './difficulty';
 
+// ============================================================
+// 100% client-side persistence via localStorage.
+// No Supabase, no environment variables, no network calls.
+// ============================================================
+
 const PROFILE_KEY = 'mt_profile_id';
+const PROFILE_DATA_KEY = 'mt_profile_data';
+const PROGRESS_KEY = 'mt_module_progress';
+const LOG_KEY = 'mt_exercise_log';
 
 export interface Profile {
   id: string;
@@ -25,6 +32,39 @@ export interface ModuleProgress {
   last_played_at: string | null;
 }
 
+export interface ExerciseLogEntry {
+  id: string;
+  profile_id: string;
+  module: string;
+  difficulty: number;
+  correct: boolean;
+  response_ms: number;
+  xp_earned: number;
+  created_at: string;
+}
+
+// --- low-level localStorage helpers ---
+
+function readJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJSON(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    console.error('localStorage write failed', e);
+  }
+}
+
+// --- profile ---
+
 export function getProfileId(): string {
   let id = localStorage.getItem(PROFILE_KEY);
   if (!id) {
@@ -35,20 +75,15 @@ export function getProfileId(): string {
 }
 
 export async function loadProfile(): Promise<Profile | null> {
-  const id = getProfileId();
-  const { data } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle();
-  return (data as Profile) ?? null;
+  const data = readJSON<Profile | null>(PROFILE_DATA_KEY, null);
+  return data;
 }
 
-export async function ensureProfile(displayName = 'Learner'): Promise<Profile> {
+export async function ensureProfile(displayName = 'Estudiante'): Promise<Profile> {
   const id = getProfileId();
   const existing = await loadProfile();
   if (existing) return existing;
-  const row = {
+  const profile: Profile = {
     id,
     display_name: displayName,
     total_xp: 0,
@@ -56,21 +91,15 @@ export async function ensureProfile(displayName = 'Learner'): Promise<Profile> {
     streak_days: 0,
     last_played_date: null,
   };
-  const { data, error } = await supabase
-    .from('profiles')
-    .insert(row)
-    .select()
-    .maybeSingle();
-  if (error || !data) throw new Error('Failed to create profile');
-  return data as Profile;
+  writeJSON(PROFILE_DATA_KEY, profile);
+  return profile;
 }
 
+// --- module progress ---
+
 export async function loadModuleProgress(profileId: string): Promise<Record<ModuleKey, ModuleProgress>> {
-  const { data } = await supabase
-    .from('module_progress')
-    .select('*')
-    .eq('profile_id', profileId);
-  const rows = (data as ModuleProgress[]) ?? [];
+  const all = readJSON<ModuleProgress[]>(PROGRESS_KEY, []);
+  const rows = all.filter((r) => r.profile_id === profileId);
   const base = (mod: ModuleKey): ModuleProgress => ({
     profile_id: profileId,
     module: mod,
@@ -91,6 +120,8 @@ export async function loadModuleProgress(profileId: string): Promise<Record<Modu
   return map;
 }
 
+// --- date helpers ---
+
 function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -100,6 +131,8 @@ function daysBetween(a: string, b: string): number {
   const db = new Date(b + 'T00:00:00').getTime();
   return Math.round((db - da) / 86400000);
 }
+
+// --- exercise result persistence ---
 
 export interface ExerciseResult {
   module: ModuleKey;
@@ -112,8 +145,6 @@ export interface ExerciseResult {
   newStreak: number;
 }
 
-// Persist an exercise result: update module_progress, exercise_log, and the
-// profile's XP/level/streak. Returns the refreshed profile + module progress.
 export async function recordExercise(
   profile: Profile,
   progress: ModuleProgress,
@@ -146,7 +177,6 @@ export async function recordExercise(
     Math.floor((-1 + Math.sqrt(1 + (8 * newTotalXp) / 100)) / 2) + 1
   );
 
-  // Upsert module_progress.
   const updatedProgress: ModuleProgress = {
     ...progress,
     difficulty: result.newDifficulty,
@@ -157,52 +187,37 @@ export async function recordExercise(
     current_streak: newStreak,
     last_played_at: new Date().toISOString(),
   };
-
-  if (progress.id) {
-    const { error } = await supabase
-      .from('module_progress')
-      .update({
-        difficulty: updatedProgress.difficulty,
-        skill_score: updatedProgress.skill_score,
-        exercises_completed: updatedProgress.exercises_completed,
-        correct_count: updatedProgress.correct_count,
-        best_streak: updatedProgress.best_streak,
-        current_streak: updatedProgress.current_streak,
-        last_played_at: updatedProgress.last_played_at,
-      })
-      .eq('id', progress.id);
-    if (error) console.error('update module_progress failed', error);
-  } else {
-    const { data, error } = await supabase
-      .from('module_progress')
-      .insert({
-        profile_id: progress.profile_id,
-        module: progress.module,
-        difficulty: updatedProgress.difficulty,
-        skill_score: updatedProgress.skill_score,
-        exercises_completed: updatedProgress.exercises_completed,
-        correct_count: updatedProgress.correct_count,
-        best_streak: updatedProgress.best_streak,
-        current_streak: updatedProgress.current_streak,
-        last_played_at: updatedProgress.last_played_at,
-      })
-      .select()
-      .maybeSingle();
-    if (error) console.error('insert module_progress failed', error);
-    if (data) updatedProgress.id = (data as ModuleProgress).id;
+  if (!updatedProgress.id) {
+    updatedProgress.id = crypto.randomUUID();
   }
 
-  // Insert exercise log.
-  await supabase.from('exercise_log').insert({
+  // Write updated module progress list.
+  const allProgress = readJSON<ModuleProgress[]>(PROGRESS_KEY, []);
+  const idx = allProgress.findIndex(
+    (p) => p.profile_id === progress.profile_id && p.module === progress.module
+  );
+  if (idx >= 0) {
+    allProgress[idx] = updatedProgress;
+  } else {
+    allProgress.push(updatedProgress);
+  }
+  writeJSON(PROGRESS_KEY, allProgress);
+
+  // Append exercise log entry.
+  const log = readJSON<ExerciseLogEntry[]>(LOG_KEY, []);
+  log.push({
+    id: crypto.randomUUID(),
     profile_id: profile.id,
     module: result.module,
     difficulty: result.difficulty,
     correct: result.correct,
     response_ms: result.responseMs,
     xp_earned: result.xpEarned,
+    created_at: new Date().toISOString(),
   });
+  writeJSON(LOG_KEY, log);
 
-  // Update profile.
+  // Write updated profile.
   const newProfile: Profile = {
     ...profile,
     total_xp: newTotalXp,
@@ -210,16 +225,7 @@ export async function recordExercise(
     streak_days: streakDays,
     last_played_date: today,
   };
-  const { error: pErr } = await supabase
-    .from('profiles')
-    .update({
-      total_xp: newTotalXp,
-      level: newLevel,
-      streak_days: streakDays,
-      last_played_date: today,
-    })
-    .eq('id', profile.id);
-  if (pErr) console.error('update profile failed', pErr);
+  writeJSON(PROFILE_DATA_KEY, newProfile);
 
   return { profile: newProfile, progress: updatedProgress };
 }
