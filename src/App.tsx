@@ -199,7 +199,7 @@ function App() {
             ))}
           </div>
           <div className="border-t border-slate-800/60 pt-5 text-center text-xs text-slate-500 space-y-1">
-            <p>Cadencia — teoría musical gamificada y gratuita. Siempre gratis, gracias a la publicidad.</p>
+            <p>Cadencia — teoría musical gamificada y gratuita para aprender a tu ritmo.</p>
             <p>
               © 2026 Cadencia. Todos los derechos reservados.
             </p>

@@ -9,7 +9,7 @@ import { ExerciseHost } from './ExerciseHost';
 import { LecturaPlayer } from './LecturaPlayer';
 import { AuditivoPlayer } from './AuditivoPlayer';
 import { ArmarPlayer } from './ArmarPlayer';
-import { AdSlot } from './AdSlot';
+import { LearningTip } from './LearningTip';
 
 const MODULE_LABELS: Record<ModuleKey, string> = {
   lectura: 'Lectura de Partitura',
@@ -138,7 +138,7 @@ export function ModuleView({ module, profile, progress, onBack, onUpdated }: Pro
         }}
       </ExerciseHost>
 
-      <AdSlot variant="inline" />
+      <LearningTip module={module} difficulty={localProgress.current.difficulty} />
     </div>
   );
 }

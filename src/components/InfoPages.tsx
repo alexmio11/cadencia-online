@@ -129,8 +129,8 @@ export function AboutPage() {
           sistema de dificultad adaptativa que se ajusta a tu ritmo de aprendizaje.
         </p>
         <p>
-          La plataforma se mantiene gratuita gracias a la publicidad. Nunca cobraremos por acceder a
-          los ejercicios, ni por tu progreso ni por las funciones educativas.
+          La plataforma se mantiene gratuita y abierta para todos. Nunca cobraremos por acceder a los
+          ejercicios, ni por tu progreso ni por las funciones educativas.
         </p>
         <div className="grid grid-cols-3 gap-3 pt-2">
           <Stat value="100%" label="Gratis" />
