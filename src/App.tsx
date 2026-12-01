@@ -169,6 +169,7 @@ function App() {
                 progress={progress[view.module]}
                 onBack={() => setView({ kind: 'dashboard' })}
                 onUpdated={handleUpdated}
+                onOpenGuide={() => setView({ kind: 'guide' })}
               />
             )}
             {view.kind === 'guide' && <TheoryGuide />}

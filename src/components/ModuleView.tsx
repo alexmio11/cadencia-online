@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, BookOpen, Sparkles } from 'lucide-react';
 import type { ModuleKey } from '@/lib/difficulty';
 import { updateDifficulty } from '@/lib/difficulty';
 import type { Profile, ModuleProgress } from '@/lib/progress';
@@ -23,10 +23,13 @@ interface Props {
   progress: ModuleProgress;
   onBack: () => void;
   onUpdated: (profile: Profile, progress: ModuleProgress) => void;
+  onOpenGuide: () => void;
 }
 
-export function ModuleView({ module, profile, progress, onBack, onUpdated }: Props) {
+export function ModuleView({ module, profile, progress, onBack, onUpdated, onOpenGuide }: Props) {
   const [exKey, setExKey] = useState(0);
+  const [consecutiveErrors, setConsecutiveErrors] = useState(0);
+  const [showHelpModal, setShowHelpModal] = useState(false);
   const startRef = useRef<number>(performance.now());
   const localProgress = useRef<ModuleProgress>(progress);
   const localProfile = useRef<Profile>(profile);
@@ -44,6 +47,19 @@ export function ModuleView({ module, profile, progress, onBack, onUpdated }: Pro
 
   const handleSubmit = useCallback(
     (correct: boolean, responseMs: number): number => {
+      if (correct) {
+        setConsecutiveErrors(0);
+      } else {
+        setConsecutiveErrors((count) => {
+          const nextCount = count + 1;
+          if (nextCount >= 3) {
+            setShowHelpModal(true);
+            return 0;
+          }
+          return nextCount;
+        });
+      }
+
       const p = localProgress.current;
       const prof = localProfile.current;
       const maxMs = 8000;
@@ -139,6 +155,45 @@ export function ModuleView({ module, profile, progress, onBack, onUpdated }: Pro
       </ExerciseHost>
 
       <LearningTip module={module} difficulty={localProgress.current.difficulty} />
+
+      {showHelpModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 px-4 backdrop-blur-sm" role="presentation">
+          <div
+            className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl shadow-black/50 animate-pop-in"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="help-modal-title"
+          >
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30">
+              <BookOpen className="h-6 w-6" />
+            </div>
+            <h2 id="help-modal-title" className="mt-4 text-xl font-bold text-slate-100">
+              Un pequeño repaso puede ayudarte
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              Has encontrado tres respuestas difíciles seguidas. Revisa la Guía de Teoría Musical para
+              reforzar los conceptos y vuelve a practicar cuando te sientas preparado.
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                onClick={() => setShowHelpModal(false)}
+                className="btn-secondary"
+              >
+                Seguir practicando
+              </button>
+              <button
+                onClick={() => {
+                  setShowHelpModal(false);
+                  onOpenGuide();
+                }}
+                className="btn-primary"
+              >
+                Ir a Guía de Teoría
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

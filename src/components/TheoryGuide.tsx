@@ -124,7 +124,7 @@ export function TheoryGuide() {
     {
       id: 'accidentals',
       title: 'Notas especiales y alteraciones',
-      icon: <span className="text-xl leading-none">#</span>,
+      icon: <span className="text-xl leading-none">♯</span>,
       intro:
         'Las alteraciones son símbolos que modifican la altura de una nota natural medio tono (un semitono) hacia arriba o hacia abajo, o que restauran su altura original.',
       sections: [
@@ -133,9 +133,9 @@ export function TheoryGuide() {
           body: (
             <div className="space-y-2">
               <Row
-                name="Sostenido (#)"
+                name="Sostenido (♯)"
                 desc="sube la nota 1 semitono"
-                dots={<span className="font-mono text-amber-300">Do → Do#</span>}
+                dots={<span className="font-mono text-amber-300">Do → Do♯</span>}
               />
               <Row
                 name="Bemol (♭)"
@@ -145,7 +145,7 @@ export function TheoryGuide() {
               <Row
                 name="Becuadro (♮)"
                 desc="restaura la nota natural"
-                dots={<span className="font-mono text-amber-300">Do# → Do</span>}
+                dots={<span className="font-mono text-amber-300">Do♯ → Do</span>}
               />
             </div>
           ),
@@ -155,8 +155,8 @@ export function TheoryGuide() {
           body: (
             <div className="space-y-3">
               <p>
-                El <strong className="text-amber-300">sostenido (#)</strong> sube una nota natural un
-                semitono. Por ejemplo, <strong>Do#</strong> suena justo después de Do, más agudo.
+                El <strong className="text-amber-300">sostenido (♯)</strong> sube una nota natural un
+                semitono. Por ejemplo, <strong>Do♯</strong> suena justo después de Do, más agudo.
               </p>
               <p>
                 El <strong className="text-amber-300">bemol (♭)</strong> baja una nota natural un
@@ -178,11 +178,11 @@ export function TheoryGuide() {
                 <h4 className="font-bold text-slate-100 mb-1.5">En Lectura de Partitura</h4>
                 <p className="text-slate-300">
                   Fíjate si delante de la nota hay un pequeño símbolo: un rombo relleno con una línea
-                  hacia arriba a la derecha es un <strong className="text-amber-300">#</strong> y la
+                  hacia arriba a la derecha es un <strong className="text-amber-300">♯</strong> y la
                   nota será «sostenida»; con curvas suaves hacia la izquierda es un{' '}
                   <strong className="text-amber-300">♭</strong> y será «bemol». Si la nota no tiene
                   símbolo delante, es natural. Al responder, elige la opción que incluye el símbolo
-                  cuando lo veas (por ejemplo «Fa#», no «Fa»).
+                  cuando lo veas (por ejemplo «Fa♯», no «Fa»).
                 </p>
               </div>
               <div className="rounded-xl bg-slate-800/40 ring-1 ring-slate-800 p-4">
