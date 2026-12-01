@@ -1,4 +1,28 @@
 let audioCtx: AudioContext | null = null;
+let masterOut: GainNode | null = null;
+
+// Master chain: everything routes through masterGain -> limiter -> destination.
+// The limiter (DynamicsCompressor) lets us push the volume up noticeably while
+// catching any momentary peaks so nothing clips or distorts.
+const MASTER_GAIN = 2.2;
+
+function getMasterOut(ctx: AudioContext): GainNode {
+  if (!masterOut) {
+    const gain = ctx.createGain();
+    gain.gain.value = MASTER_GAIN;
+
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -6; // engage only near the top of the range
+    limiter.knee.value = 4;
+    limiter.ratio.value = 12; // hard limiting
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.25;
+
+    gain.connect(limiter).connect(ctx.destination);
+    masterOut = gain;
+  }
+  return masterOut;
+}
 
 export function getAudioContext(): AudioContext {
   if (!audioCtx) {
@@ -9,6 +33,11 @@ export function getAudioContext(): AudioContext {
     void audioCtx.resume();
   }
   return audioCtx;
+}
+
+function connectOut(node: AudioNode): void {
+  const ctx = getAudioContext();
+  node.connect(getMasterOut(ctx));
 }
 
 // Equal-tempered frequency for a MIDI note number.
@@ -38,7 +67,7 @@ export function playNote(
   const dur = opts.duration ?? 0.8;
   const delay = opts.delay ?? 0;
   const type = opts.type ?? 'sine';
-  const peak = opts.gain ?? 0.22;
+  const peak = opts.gain ?? 0.28;
   const start = ctx.currentTime + delay;
   const end = start + dur;
 
@@ -52,7 +81,8 @@ export function playNote(
   gain.gain.linearRampToValueAtTime(peak * 0.6, start + dur * 0.5);
   gain.gain.exponentialRampToValueAtTime(0.0001, end);
 
-  osc.connect(gain).connect(ctx.destination);
+  connectOut(gain);
+  osc.connect(gain);
   osc.start(start);
   osc.stop(end + 0.05);
   return { osc, stopAt: end };
@@ -93,9 +123,10 @@ export function playClick(delay = 0, accent = false): void {
   osc.type = 'square';
   osc.frequency.value = accent ? 880 : 660;
   gain.gain.setValueAtTime(0, start);
-  gain.gain.linearRampToValueAtTime(accent ? 0.18 : 0.1, start + 0.005);
+  gain.gain.linearRampToValueAtTime(accent ? 0.22 : 0.12, start + 0.005);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.08);
-  osc.connect(gain).connect(ctx.destination);
+  connectOut(gain);
+  osc.connect(gain);
   osc.start(start);
   osc.stop(start + 0.1);
 }
@@ -112,9 +143,10 @@ export function playWrongSound(): void {
   osc.type = 'sawtooth';
   osc.frequency.setValueAtTime(220, start);
   osc.frequency.exponentialRampToValueAtTime(110, start + 0.3);
-  gain.gain.setValueAtTime(0.15, start);
+  gain.gain.setValueAtTime(0.18, start);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
-  osc.connect(gain).connect(ctx.destination);
+  connectOut(gain);
+  osc.connect(gain);
   osc.start(start);
   osc.stop(start + 0.4);
 }

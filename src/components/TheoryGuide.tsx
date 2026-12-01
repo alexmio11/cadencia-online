@@ -122,6 +122,94 @@ export function TheoryGuide() {
       ],
     },
     {
+      id: 'accidentals',
+      title: 'Notas especiales y alteraciones',
+      icon: <span className="text-xl leading-none">#</span>,
+      intro:
+        'Las alteraciones son símbolos que modifican la altura de una nota natural medio tono (un semitono) hacia arriba o hacia abajo, o que restauran su altura original.',
+      sections: [
+        {
+          heading: 'Los tres símbolos',
+          body: (
+            <div className="space-y-2">
+              <Row
+                name="Sostenido (#)"
+                desc="sube la nota 1 semitono"
+                dots={<span className="font-mono text-amber-300">Do → Do#</span>}
+              />
+              <Row
+                name="Bemol (♭)"
+                desc="baja la nota 1 semitono"
+                dots={<span className="font-mono text-amber-300">Mi → Mi♭</span>}
+              />
+              <Row
+                name="Becuadro (♮)"
+                desc="restaura la nota natural"
+                dots={<span className="font-mono text-amber-300">Do# → Do</span>}
+              />
+            </div>
+          ),
+        },
+        {
+          heading: 'Qué significa cada uno',
+          body: (
+            <div className="space-y-3">
+              <p>
+                El <strong className="text-amber-300">sostenido (#)</strong> sube una nota natural un
+                semitono. Por ejemplo, <strong>Do#</strong> suena justo después de Do, más agudo.
+              </p>
+              <p>
+                El <strong className="text-amber-300">bemol (♭)</strong> baja una nota natural un
+                semitono. Por ejemplo, <strong>Mi♭</strong> suena justo antes de Mi, más grave.
+              </p>
+              <p>
+                El <strong className="text-amber-300">becuadro (♮)</strong> anula un sostenido o bemol
+                anterior y devuelve la nota a su estado natural. Se usa sobre todo después de que una
+                alteración ya se haya aplicado en el compás.
+              </p>
+            </div>
+          ),
+        },
+        {
+          heading: 'Consejos para los juegos',
+          body: (
+            <div className="space-y-3">
+              <div className="rounded-xl bg-slate-800/40 ring-1 ring-slate-800 p-4">
+                <h4 className="font-bold text-slate-100 mb-1.5">En Lectura de Partitura</h4>
+                <p className="text-slate-300">
+                  Fíjate si delante de la nota hay un pequeño símbolo: un rombo relleno con una línea
+                  hacia arriba a la derecha es un <strong className="text-amber-300">#</strong> y la
+                  nota será «sostenida»; con curvas suaves hacia la izquierda es un{' '}
+                  <strong className="text-amber-300">♭</strong> y será «bemol». Si la nota no tiene
+                  símbolo delante, es natural. Al responder, elige la opción que incluye el símbolo
+                  cuando lo veas (por ejemplo «Fa#», no «Fa»).
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-800/40 ring-1 ring-slate-800 p-4">
+                <h4 className="font-bold text-slate-100 mb-1.5">En Entrenamiento Auditivo</h4>
+                <p className="text-slate-300">
+                  Escucha si la segunda nota suena «más tensa» o «fuera del tono natural»: los
+                  semitonos creados por alteraciones producen intervalos de sonido distintivo, más
+                  cromático. Un truco útil: canta mentalmente la nota que escuchaste y compárala con
+                  la versión natural que conoces; si es ligeramente más aguda, es sostenido; si es
+                  más grave, es bemol.
+                </p>
+              </div>
+              <div className="rounded-xl bg-slate-800/40 ring-1 ring-slate-800 p-4">
+                <h4 className="font-bold text-slate-100 mb-1.5">En Armar la Partitura</h4>
+                <p className="text-slate-300">
+                  Antes de elegir la nota que falta, mira las notas vecinas: si alguna lleva
+                  alteración en el mismo compás, es probable que la nota faltada también la lleve o
+                  que el becuadro la cancele. Busca coherencia melódica: si la melodía sube por
+                  grados (Do, Re, Mi…), la nota que falta seguirá ese patrón.
+                </p>
+              </div>
+            </div>
+          ),
+        },
+      ],
+    },
+    {
       id: 'intervals',
       title: 'Intervalos musicales',
       icon: <Ear className="h-5 w-5" />,
