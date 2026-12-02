@@ -162,9 +162,12 @@ export function PrivacyPage() {
           navegador. No recopilamos nombres reales, correos electrónicos ni datos personales a menos
           que nos los envíes voluntariamente a través del formulario de contacto.
         </Section>
-        <Section title="2. Cookies y almacenamiento local">
-          Utilizamos el almacenamiento local del navegador (localStorage) únicamente para recordar tu
-          identificador de progreso entre sesiones. No usamos cookies de seguimiento propias.
+        <Section title="2. Cookies, almacenamiento local y medición">
+          Utilizamos el almacenamiento local del navegador (localStorage) para recordar tu identificador
+          de progreso entre sesiones. También usamos Google Tag Manager para gestionar herramientas de
+          medición anónima y conocer cómo se utiliza la plataforma. Estas herramientas pueden emplear
+          cookies o tecnologías similares según la configuración de los servicios incluidos en el
+          contenedor de medición. No vendemos tus datos personales ni los usamos para identificarte.
         </Section>
         <Section title="3. Publicidad de terceros (Google AdSense)">
           Esta plataforma muestra anuncios a través de redes publicitarias de terceros, que pueden
