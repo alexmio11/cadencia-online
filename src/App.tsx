@@ -18,10 +18,14 @@ type View =
   | { kind: 'privacy' }
   | { kind: 'terms' };
 
+function viewFromPath(pathname: string): View {
+  return pathname === '/teoria' || pathname === '/teoria/' ? { kind: 'guide' } : { kind: 'dashboard' };
+}
+
 function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [progress, setProgress] = useState<Record<ModuleKey, ModuleProgress> | null>(null);
-  const [view, setView] = useState<View>({ kind: 'dashboard' });
+  const [view, setView] = useState<View>(() => viewFromPath(window.location.pathname));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,10 +51,33 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const handlePopState = () => setView(viewFromPath(window.location.pathname));
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    document.title = view.kind === 'guide'
+      ? 'Guía de Teoría Musical Gratis | Cadencia'
+      : 'Cadencia — Aprende Teoría Musical Jugando';
+  }, [view.kind]);
+
   // Scroll to top whenever the view changes.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [view]);
+
+  function navigateTo(pathname: '/' | '/teoria', nextView: View) {
+    if (window.location.pathname !== pathname) {
+      window.history.pushState({}, '', pathname);
+    }
+    setView(nextView);
+  }
+
+  function handleViewChange(nextView: View) {
+    navigateTo(nextView.kind === 'guide' ? '/teoria' : '/', nextView);
+  }
 
   function handleUpdated(np: Profile, npr: ModuleProgress) {
     setProfile(np);
@@ -90,7 +117,7 @@ function App() {
       {/* Header */}
       <header className="sticky top-0 z-20 border-b border-slate-800/60 bg-slate-950/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-          <button onClick={() => setView({ kind: 'dashboard' })} className="flex items-center gap-2.5">
+          <button onClick={() => handleViewChange({ kind: 'dashboard' })} className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-900 shadow-lg shadow-orange-500/20">
               <Music2 className="h-5 w-5" />
             </div>
@@ -103,21 +130,21 @@ function App() {
           {/* Desktop nav */}
           <nav className="hidden sm:flex items-center gap-1">
             <button
-              onClick={() => setView({ kind: 'dashboard' })}
+              onClick={() => handleViewChange({ kind: 'dashboard' })}
               className={cn('px-3 py-1.5 rounded-lg text-sm font-medium transition-colors', view.kind === 'dashboard' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50')}
             >
               Inicio
             </button>
             <button
-              onClick={() => setView({ kind: 'guide' })}
+              onClick={() => handleViewChange({ kind: 'guide' })}
               className={cn('px-3 py-1.5 rounded-lg text-sm font-medium transition-colors', view.kind === 'guide' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50')}
             >
-              Guía de Teoría
+              Teoría
             </button>
             {navItems.map((m) => (
               <button
                 key={m.key}
-                onClick={() => setView({ kind: 'module', module: m.key })}
+                onClick={() => handleViewChange({ kind: 'module', module: m.key })}
                 className={cn('px-3 py-1.5 rounded-lg text-sm font-medium transition-colors', view.kind === 'module' && view.module === m.key ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50')}
               >
                 {m.label}
@@ -140,26 +167,28 @@ function App() {
 
       {/* Main */}
       <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-        {loading && (
+        {loading && view.kind !== 'guide' && (
           <div className="flex flex-col items-center justify-center py-32 text-slate-400">
             <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
             <p className="mt-3 text-sm">Cargando tu estudio…</p>
           </div>
         )}
 
-        {error && !loading && (
+        {error && !loading && view.kind !== 'guide' && (
           <div className="card p-6 text-center">
             <p className="text-rose-300">{error}</p>
           </div>
         )}
 
-        {!loading && !error && profile && progress && (
+        {view.kind === 'guide' && <TheoryGuide onBack={() => handleViewChange({ kind: 'dashboard' })} />}
+
+        {!loading && !error && profile && progress && view.kind !== 'guide' && (
           <>
             {view.kind === 'dashboard' && (
               <Dashboard
                 profile={profile}
                 progress={progress}
-                onPick={(m) => setView({ kind: 'module', module: m })}
+                onPick={(m) => handleViewChange({ kind: 'module', module: m })}
               />
             )}
             {view.kind === 'module' && (
@@ -167,12 +196,11 @@ function App() {
                 module={view.module}
                 profile={profile}
                 progress={progress[view.module]}
-                onBack={() => setView({ kind: 'dashboard' })}
+                onBack={() => handleViewChange({ kind: 'dashboard' })}
                 onUpdated={handleUpdated}
-                onOpenGuide={() => setView({ kind: 'guide' })}
+                onOpenGuide={() => handleViewChange({ kind: 'guide' })}
               />
             )}
-            {view.kind === 'guide' && <TheoryGuide />}
             {view.kind === 'about' && <AboutPage />}
             {view.kind === 'contact' && <ContactPage />}
             {view.kind === 'privacy' && <PrivacyPage />}
@@ -188,7 +216,7 @@ function App() {
             {footerLinks.map((link) => (
               <button
                 key={link.label}
-                onClick={() => setView(link.view)}
+                onClick={() => handleViewChange(link.view)}
                 className={cn(
                   'flex items-center gap-2 text-sm transition-colors text-left',
                   isActive(link.view) ? 'text-amber-400 font-semibold' : 'text-slate-400 hover:text-slate-100'
@@ -211,13 +239,13 @@ function App() {
       {/* Mobile bottom nav */}
       <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-800 bg-slate-950/90 backdrop-blur-md">
         <div className="grid grid-cols-5">
-          <MobileTab active={view.kind === 'dashboard'} onClick={() => setView({ kind: 'dashboard' })} label="Inicio" />
-          <MobileTab active={view.kind === 'guide'} onClick={() => setView({ kind: 'guide' })} label="Guía" />
+          <MobileTab active={view.kind === 'dashboard'} onClick={() => handleViewChange({ kind: 'dashboard' })} label="Inicio" />
+          <MobileTab active={view.kind === 'guide'} onClick={() => handleViewChange({ kind: 'guide' })} label="Teoría" />
           {navItems.map((m) => (
             <MobileTab
               key={m.key}
               active={view.kind === 'module' && view.module === m.key}
-              onClick={() => setView({ kind: 'module', module: m.key })}
+              onClick={() => handleViewChange({ kind: 'module', module: m.key })}
               label={m.label}
             />
           ))}

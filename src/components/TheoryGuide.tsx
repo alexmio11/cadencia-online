@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, ChevronDown, Music2, Clock, Ear } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronDown, Music2, Clock, Ear } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Staff, noteToStaffNote } from './Staff';
 
@@ -11,7 +11,7 @@ interface Article {
   sections: { heading: string; body: React.ReactNode }[];
 }
 
-export function TheoryGuide() {
+export function TheoryGuide({ onBack }: { onBack: () => void }) {
   const [open, setOpen] = useState<string | null>('staff');
 
   const articles: Article[] = [
@@ -259,16 +259,21 @@ export function TheoryGuide() {
   return (
     <div className="space-y-6 animate-slide-up">
       <div className="card p-6 sm:p-8">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-cyan-500/10 ring-1 ring-sky-500/30">
-            <BookOpen className="h-6 w-6 text-sky-400" />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-cyan-500/10 ring-1 ring-sky-500/30">
+              <BookOpen className="h-6 w-6 text-sky-400" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight">Guía de Teoría Musical</h1>
+              <p className="text-sm text-slate-400">
+                Aprende los fundamentos antes de practicar con los juegos.
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">Guía de Teoría Musical</h1>
-            <p className="text-sm text-slate-400">
-              Aprende los fundamentos antes de practicar con los juegos.
-            </p>
-          </div>
+          <button onClick={onBack} className="btn-secondary text-sm">
+            <ArrowLeft className="h-4 w-4" /> Volver a Practicar
+          </button>
         </div>
       </div>
 
