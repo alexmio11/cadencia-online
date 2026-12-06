@@ -7,19 +7,58 @@ import type { ModuleKey } from '@/lib/difficulty';
 import { Dashboard } from '@/components/Dashboard';
 import { ModuleView } from '@/components/ModuleView';
 import { TheoryGuide } from '@/components/TheoryGuide';
+import { TheoryLibrary } from '@/components/TheoryLibrary';
+import { ArticleView } from '@/components/ArticleView';
+import { SeoAdminPanel } from '@/components/SeoAdminPanel';
+import { getPublishedArticles } from '@/lib/seoArticles';
 import { ContactPage, AboutPage, PrivacyPage, TermsPage } from '@/components/InfoPages';
 
 type View =
   | { kind: 'dashboard' }
   | { kind: 'module'; module: ModuleKey }
   | { kind: 'guide' }
+  | { kind: 'library' }
+  | { kind: 'article'; slug: string }
+  | { kind: 'admin' }
   | { kind: 'about' }
   | { kind: 'contact' }
   | { kind: 'privacy' }
   | { kind: 'terms' };
 
 function viewFromPath(pathname: string): View {
-  return pathname === '/teoria' || pathname === '/teoria/' ? { kind: 'guide' } : { kind: 'dashboard' };
+  const path = pathname.replace(/\/$/, '');
+  if (path === '/teoria') return { kind: 'library' };
+  if (path === '/guia' || path === '/teoria-guia') return { kind: 'guide' };
+  if (path.startsWith('/admin')) return { kind: 'admin' };
+  const articleMatch = path.match(/^\/teoria\/([a-z0-9-]+)$/);
+  if (articleMatch && getPublishedArticles().some((a) => a.slug === articleMatch[1])) {
+    return { kind: 'article', slug: articleMatch[1] };
+  }
+  return { kind: 'dashboard' };
+}
+
+function pathForView(view: View): string {
+  switch (view.kind) {
+    case 'dashboard': return '/';
+    case 'guide': return '/guia';
+    case 'library': return '/teoria';
+    case 'article': return `/teoria/${view.slug}`;
+    case 'admin': return '/admin/seo';
+    default: return '/';
+  }
+}
+
+function titleForView(view: View): string {
+  switch (view.kind) {
+    case 'guide': return 'Guía de Teoría Musical Gratis | Cadencia';
+    case 'library': return 'Biblioteca de Teoría Musical Gratis | Cadencia';
+    case 'article': {
+      const article = getPublishedArticles().find((a) => a.slug === view.slug);
+      return article ? `${article.title} | Cadencia` : 'Biblioteca de Teoría Musical | Cadencia';
+    }
+    case 'admin': return 'Panel de artículos | Cadencia';
+    default: return 'Cadencia — Aprende Teoría Musical Jugando';
+  }
 }
 
 function App() {
@@ -58,17 +97,19 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.title = view.kind === 'guide'
-      ? 'Guía de Teoría Musical Gratis | Cadencia'
-      : 'Cadencia — Aprende Teoría Musical Jugando';
-  }, [view.kind]);
+    document.title = titleForView(view);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const url = `https://cadencia-online.netlify.app${pathForView(view)}`;
+    if (canonical) canonical.setAttribute('href', url);
+  }, [view]);
 
   // Scroll to top whenever the view changes.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [view]);
 
-  function navigateTo(pathname: '/' | '/teoria', nextView: View) {
+  function navigateTo(nextView: View) {
+    const pathname = pathForView(nextView);
     if (window.location.pathname !== pathname) {
       window.history.pushState({}, '', pathname);
     }
@@ -76,7 +117,15 @@ function App() {
   }
 
   function handleViewChange(nextView: View) {
-    navigateTo(nextView.kind === 'guide' ? '/teoria' : '/', nextView);
+    navigateTo(nextView);
+  }
+
+  function openArticle(slug: string) {
+    navigateTo({ kind: 'article', slug });
+  }
+
+  function openLibrary() {
+    navigateTo({ kind: 'library' });
   }
 
   function handleUpdated(np: Profile, npr: ModuleProgress) {
@@ -92,6 +141,7 @@ function App() {
 
   const footerLinks: { label: string; icon: React.ReactNode; view: View }[] = [
     { label: 'Inicio', icon: <Home className="h-4 w-4" />, view: { kind: 'dashboard' } },
+    { label: 'Biblioteca de Teoría', icon: <BookOpen className="h-4 w-4" />, view: { kind: 'library' } },
     { label: 'Guía de Teoría', icon: <BookOpen className="h-4 w-4" />, view: { kind: 'guide' } },
     { label: 'Sobre Nosotros', icon: <Info className="h-4 w-4" />, view: { kind: 'about' } },
     { label: 'Contacto', icon: <Mail className="h-4 w-4" />, view: { kind: 'contact' } },
@@ -136,8 +186,8 @@ function App() {
               Inicio
             </button>
             <button
-              onClick={() => handleViewChange({ kind: 'guide' })}
-              className={cn('px-3 py-1.5 rounded-lg text-sm font-medium transition-colors', view.kind === 'guide' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50')}
+              onClick={() => handleViewChange({ kind: 'library' })}
+              className={cn('px-3 py-1.5 rounded-lg text-sm font-medium transition-colors', view.kind === 'library' || view.kind === 'article' ? 'bg-slate-800 text-slate-100' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50')}
             >
               Teoría
             </button>
@@ -167,14 +217,14 @@ function App() {
 
       {/* Main */}
       <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-        {loading && view.kind !== 'guide' && (
+        {loading && view.kind !== 'guide' && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
           <div className="flex flex-col items-center justify-center py-32 text-slate-400">
             <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
             <p className="mt-3 text-sm">Cargando tu estudio…</p>
           </div>
         )}
 
-        {error && !loading && view.kind !== 'guide' && (
+        {error && !loading && view.kind !== 'guide' && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
           <div className="card p-6 text-center">
             <p className="text-rose-300">{error}</p>
           </div>
@@ -182,7 +232,43 @@ function App() {
 
         {view.kind === 'guide' && <TheoryGuide onBack={() => handleViewChange({ kind: 'dashboard' })} />}
 
-        {!loading && !error && profile && progress && view.kind !== 'guide' && (
+        {view.kind === 'library' && (
+          <TheoryLibrary
+            onBack={() => handleViewChange({ kind: 'dashboard' })}
+            onOpenArticle={openArticle}
+            onPlay={(m) => handleViewChange({ kind: 'module', module: m })}
+          />
+        )}
+
+        {view.kind === 'article' && (() => {
+          const article = getPublishedArticles().find((a) => a.slug === view.slug);
+          if (!article) {
+            return (
+              <div className="card p-8 text-center">
+                <p className="text-slate-300">Este artículo no está disponible.</p>
+                <button onClick={openLibrary} className="btn-primary mt-4">Ir a la biblioteca</button>
+              </div>
+            );
+          }
+          return (
+            <ArticleView
+              article={article}
+              onBack={openLibrary}
+              onHome={() => handleViewChange({ kind: 'dashboard' })}
+              onOpenArticle={openArticle}
+              onPlay={(m) => handleViewChange({ kind: 'module', module: m })}
+            />
+          );
+        })()}
+
+        {view.kind === 'admin' && (
+          <SeoAdminPanel
+            onExit={() => handleViewChange({ kind: 'dashboard' })}
+            onPreview={openArticle}
+          />
+        )}
+
+        {!loading && !error && profile && progress && view.kind !== 'guide' && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
           <>
             {view.kind === 'dashboard' && (
               <Dashboard
@@ -240,7 +326,7 @@ function App() {
       <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-800 bg-slate-950/90 backdrop-blur-md">
         <div className="grid grid-cols-5">
           <MobileTab active={view.kind === 'dashboard'} onClick={() => handleViewChange({ kind: 'dashboard' })} label="Inicio" />
-          <MobileTab active={view.kind === 'guide'} onClick={() => handleViewChange({ kind: 'guide' })} label="Teoría" />
+          <MobileTab active={view.kind === 'library' || view.kind === 'article'} onClick={() => handleViewChange({ kind: 'library' })} label="Teoría" />
           {navItems.map((m) => (
             <MobileTab
               key={m.key}

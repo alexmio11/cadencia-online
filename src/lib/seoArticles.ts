@@ -10,6 +10,7 @@ export type SeoArticle = {
   readingTime: string;
   content: string;
   related: string[];
+  status: 'borrador' | 'publicado';
 };
 
 export const ARTICLE_IMAGES = [
@@ -365,8 +366,8 @@ Descubre nuestros tres minijuegos, practica a tu ritmo y pon a prueba tus conoci
 
 export const SEO_ARTICLES: SeoArticle[] = [
   {
-    id: 'aprender-teoria-musical-jugando',
-    slug: 'aprender-teoria-musical-jugando',
+    id: 'aprende-teoria-musical-jugando',
+    slug: 'aprende-teoria-musical-jugando',
     title: 'Aprender teoría musical jugando: descubre una forma divertida de aprender música con Cadencia',
     excerpt: 'Descubre cómo practicar lectura musical, oído y pentagrama con juegos educativos, niveles progresivos y una rutina que puedes mantener.',
     category: 'Fundamentos',
@@ -376,6 +377,7 @@ export const SEO_ARTICLES: SeoArticle[] = [
     readingTime: '16 min de lectura',
     content: MAIN_ARTICLE,
     related: ['como-leer-partituras', 'como-entrenar-el-oido-musical', 'que-es-el-pentagrama'],
+    status: 'publicado',
   },
   {
     id: 'como-leer-partituras',
@@ -408,7 +410,8 @@ Una forma eficaz de aprender es elegir una nota de referencia, localizarla y con
 
 El modo **Lectura de Partitura** presenta ejercicios adaptativos para que empieces con posiciones sencillas y avances hacia notas más variadas. [Comienza a practicar lectura musical](https://cadencia-online.netlify.app/).
 `,
-    related: ['aprender-teoria-musical-jugando', 'reconocer-notas-musicales', 'que-es-el-pentagrama'],
+    related: ['aprende-teoria-musical-jugando', 'reconocer-notas-musicales', 'que-es-el-pentagrama'],
+    status: 'publicado',
   },
   {
     id: 'como-entrenar-el-oido-musical',
@@ -440,7 +443,8 @@ La práctica debe ser breve y frecuente. Cinco minutos de escucha concentrada pu
 
 El modo **Entrenamiento Auditivo** propone notas, direcciones, intervalos y acordes según tu progreso. [Entrena tu oído musical en Cadencia](https://cadencia-online.netlify.app/).
 `,
-    related: ['aprender-teoria-musical-jugando', 'reconocer-notas-musicales'],
+    related: ['aprende-teoria-musical-jugando', 'reconocer-notas-musicales'],
+    status: 'publicado',
   },
   {
     id: 'reconocer-notas-musicales',
@@ -470,7 +474,8 @@ El sostenido **♯** sube una nota medio tono, el bemol **♭** la baja y el bec
 
 [Practica el reconocimiento de notas con Cadencia](https://cadencia-online.netlify.app/).
 `,
-    related: ['como-leer-partituras', 'que-es-el-pentagrama', 'aprender-teoria-musical-jugando'],
+    related: ['como-leer-partituras', 'que-es-el-pentagrama', 'aprende-teoria-musical-jugando'],
+    status: 'publicado',
   },
   {
     id: 'que-es-el-pentagrama',
@@ -500,10 +505,52 @@ Comienza con una zona pequeña del pentagrama, practica unos minutos y amplía e
 
 [Explora la guía de teoría y practica con los juegos de Cadencia](https://cadencia-online.netlify.app/).
 `,
-    related: ['como-leer-partituras', 'reconocer-notas-musicales', 'aprender-teoria-musical-jugando'],
+    related: ['como-leer-partituras', 'reconocer-notas-musicales', 'aprende-teoria-musical-jugando'],
+    status: 'publicado',
   },
 ];
 
+const ADMIN_STORAGE_KEY = 'mt_seo_articles';
+
+export function loadAdminArticles(): SeoArticle[] {
+  try {
+    const raw = localStorage.getItem(ADMIN_STORAGE_KEY);
+    if (!raw) return SEO_ARTICLES;
+    const stored = JSON.parse(raw) as SeoArticle[];
+    if (!Array.isArray(stored)) return SEO_ARTICLES;
+    const storedIds = new Set(stored.map((article) => article.id));
+    const missing = SEO_ARTICLES.filter((article) => !storedIds.has(article.id));
+    return [...stored, ...missing];
+  } catch {
+    return SEO_ARTICLES;
+  }
+}
+
+export function saveAdminArticles(list: SeoArticle[]): void {
+  localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(list));
+}
+
+export function getPublishedArticles(): SeoArticle[] {
+  return loadAdminArticles().filter((article) => article.status !== 'borrador');
+}
+
 export function getArticleBySlug(slug: string): SeoArticle | undefined {
-  return SEO_ARTICLES.find((article) => article.slug === slug);
+  return getPublishedArticles().find((article) => article.slug === slug);
+}
+
+export function createDraftArticle(): SeoArticle {
+  return {
+    id: `borrador-${Date.now()}`,
+    slug: '',
+    title: '',
+    excerpt: '',
+    category: 'Fundamentos',
+    coverImage: '/cadencia_og_1200x630.jpg',
+    coverAlt: '',
+    publishedAt: new Date().toISOString().slice(0, 10),
+    readingTime: '5 min de lectura',
+    content: '# Título del artículo\n\nEscribe aquí el contenido del artículo.',
+    related: [],
+    status: 'borrador',
+  };
 }

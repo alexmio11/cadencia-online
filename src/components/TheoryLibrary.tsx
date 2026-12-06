@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Gamepad2, Search, Sparkles } from 'lucide-react';
 import type { ModuleKey } from '@/lib/difficulty';
-import { SEO_ARTICLES } from '@/lib/seoArticles';
+import { getPublishedArticles } from '@/lib/seoArticles';
 
 interface Props {
   onBack: () => void;
@@ -9,21 +9,22 @@ interface Props {
   onPlay: (module: ModuleKey) => void;
 }
 
-const CATEGORIES = ['Todos', ...Array.from(new Set(SEO_ARTICLES.map((article) => article.category)))];
+const PUBLISHED = getPublishedArticles();
+const CATEGORIES = ['Todos', ...Array.from(new Set(PUBLISHED.map((article) => article.category)))];
 
 export function TheoryLibrary({ onBack, onOpenArticle, onPlay }: Props) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Todos');
   const normalizedQuery = query.trim().toLowerCase();
   const filteredArticles = useMemo(
-    () => SEO_ARTICLES.filter((article) => {
+    () => PUBLISHED.filter((article) => {
       const matchesCategory = category === 'Todos' || article.category === category;
       const matchesQuery = !normalizedQuery || `${article.title} ${article.excerpt} ${article.category}`.toLowerCase().includes(normalizedQuery);
       return matchesCategory && matchesQuery;
     }),
     [category, normalizedQuery]
   );
-  const featured = SEO_ARTICLES[0];
+  const featured = PUBLISHED[0];
 
   return (
     <div className="space-y-6 animate-slide-up">
