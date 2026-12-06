@@ -41,6 +41,98 @@ export const ARTICLE_IMAGES = [
   },
 ];
 
+const GUIA_ARTICLE_CONTENT = `# Guía de Teoría Musical: pentagrama, figuras, alteraciones e intervalos
+
+Esta guía reúne los fundamentos que necesitas para practicar con los minijuegos de Cadencia. Úsala como consulta rápida: cuando un ejercicio se resista, vuelve aquí, repasa el concepto y vuelve a intentarlo.
+
+## Cómo leer el pentagrama (Clave de Sol)
+
+El pentagrama es el conjunto de cinco líneas y cuatro espacios donde se escriben las notas musicales. En Clave de Sol, las notas se leen de abajo hacia arriba.
+
+### Las líneas del pentagrama
+
+De abajo hacia arriba, las cinco líneas corresponden a las notas **Mi, Sol, Si, Re, Fa**. Un truco para memorizarlas: *«Mi Sol Si Re Fa»*.
+
+### Los espacios del pentagrama
+
+De abajo hacia arriba, los cuatro espacios corresponden a las notas **Fa, La, Do, Mi**. Para recordarlas: *«Fa La Do Mi»*.
+
+### Líneas adicionales
+
+Cuando una nota es más grave o más aguda que el pentagrama, se añaden **líneas adicionales** cortas encima o debajo. El **Do central** (Do4) se escribe en una línea adicional por debajo del pentagrama.
+
+## Duraciones de las notas
+
+La duración de una nota indica cuánto tiempo debe sonar. Se representa con la forma de la nota en el pentagrama.
+
+| Figura | Duración |
+| --- | --- |
+| Redonda | 4 tiempos |
+| Blanca | 2 tiempos |
+| Negra | 1 tiempo |
+| Corchea | ½ tiempo |
+| Semicorchea | ¼ de tiempo |
+
+Cada valor dura la mitad que el anterior: una blanca dura lo mismo que dos negras, y una negra dura lo mismo que dos corcheas.
+
+### Silencios
+
+Así como existen notas, existen **silencios**: símbolos que indican cuánto tiempo NO se debe tocar. Cada tipo de nota tiene su silencio equivalente con la misma duración.
+
+## Notas especiales y alteraciones
+
+Las alteraciones son símbolos que modifican la altura de una nota natural medio tono (un semitono) hacia arriba o hacia abajo, o que restauran su altura original.
+
+| Símbolo | Efecto | Ejemplo |
+| --- | --- | --- |
+| Sostenido (♯) | sube la nota 1 semitono | Do → Do♯ |
+| Bemol (♭) | baja la nota 1 semitono | Mi → Mi♭ |
+| Becuadro (♮) | restaura la nota natural | Do♯ → Do |
+
+### Qué significa cada uno
+
+El **sostenido (♯)** sube una nota natural un semitono. Por ejemplo, **Do♯** suena justo después de Do, más agudo.
+
+El **bemol (♭)** baja una nota natural un semitono. Por ejemplo, **Mi♭** suena justo antes de Mi, más grave.
+
+El **becuadro (♮)** anula un sostenido o bemol anterior y devuelve la nota a su estado natural. Se usa sobre todo después de que una alteración ya se haya aplicado en el compás.
+
+### Consejos para los juegos
+
+**En Lectura de Partitura:** fíjate si delante de la nota hay un pequeño símbolo. Un rombo relleno con una línea hacia arriba a la derecha es un **♯** y la nota será «sostenida»; con curvas suaves hacia la izquierda es un **♭** y será «bemol». Si la nota no tiene símbolo delante, es natural. Al responder, elige la opción que incluye el símbolo cuando lo veas (por ejemplo «Fa♯», no «Fa»).
+
+**En Entrenamiento Auditivo:** escucha si la segunda nota suena «más tensa» o «fuera del tono natural». Un truco útil: canta mentalmente la nota que escuchaste y compárala con la versión natural que conoces; si es ligeramente más aguda, es sostenido; si es más grave, es bemol.
+
+**En Armar la Partitura:** antes de elegir la nota que falta, mira las notas vecinas. Si alguna lleva alteración en el mismo compás, es probable que la nota faltante también la lleve o que el becuadro la cancele. Busca coherencia melódica: si la melodía sube por grados (Do, Re, Mi…), la nota que falta seguirá ese patrón.
+
+## Intervalos musicales
+
+Un intervalo es la distancia entre dos notas. Se nombra con un número (2ª, 3ª, 5ª…) y una cualidad (mayor, menor, justa, etc.).
+
+| Intervalo | Distancia | Ejemplo |
+| --- | --- | --- |
+| 2ª menor | 1 semitono | Do – Re♭ |
+| 2ª mayor | 2 semitonos | Do – Re |
+| 3ª menor | 3 semitonos | Do – Mi♭ |
+| 3ª mayor | 4 semitonos | Do – Mi |
+| 4ª justa | 5 semitonos | Do – Fa |
+| 5ª justa | 7 semitonos | Do – Sol |
+| 6ª mayor | 9 semitonos | Do – La |
+| 8ª (octava) | 12 semitonos | Do – Do |
+
+### Cómo se cuentan
+
+El número del intervalo se cuenta incluyendo ambas notas. Por ejemplo, de **Do a Mi** hay una 3ª (Do=1, Re=2, Mi=3). La cualidad (mayor, menor, justa) depende de la cantidad de semitonos entre las dos notas.
+
+### Melódico vs. armónico
+
+Un intervalo **melódico** se forma cuando las dos notas suenan una tras otra. Un intervalo **armónico** se forma cuando suenan al mismo tiempo (como en un acorde).
+
+## Pon la guía en práctica
+
+Cada sección de esta guía se conecta con un minijuego de Cadencia. Lee el fundamento, entra al ejercicio relacionado y comprueba cuánto has comprendido: [practicar ahora en Cadencia](https://cadencia-online.netlify.app/).
+`;
+
 const MAIN_ARTICLE = `# Aprender teoría musical jugando: descubre una forma divertida de aprender música con Cadencia
 
 ¿Alguna vez has intentado aprender teoría musical y has sentido que todo son notas, pentagramas, figuras y conceptos difíciles de recordar? No eres el único. Muchas personas comienzan a estudiar música con ilusión, pero cuando llega el momento de aprender a leer partituras, reconocer notas o entrenar el oído musical, pueden encontrarse con una dificultad: necesitan practicar constantemente para comprender y recordar lo que están aprendiendo.
@@ -366,6 +458,20 @@ Descubre nuestros tres minijuegos, practica a tu ritmo y pon a prueba tus conoci
 
 export const SEO_ARTICLES: SeoArticle[] = [
   {
+    id: 'guia',
+    slug: 'guia',
+    title: 'Guía de Teoría Musical: pentagrama, figuras, alteraciones e intervalos',
+    excerpt: 'La guía completa de Cadencia: aprende a leer el pentagrama, las duraciones, las alteraciones y los intervalos antes de practicar con los juegos.',
+    category: 'Guía del juego',
+    coverImage: '/cadencia_og_1200x630.jpg',
+    coverAlt: 'Guía de teoría musical de Cadencia',
+    publishedAt: '2026-12-06',
+    readingTime: '9 min de lectura',
+    content: GUIA_ARTICLE_CONTENT,
+    related: ['aprende-teoria-musical-jugando', 'como-leer-partituras', 'que-es-el-pentagrama', 'guia'],
+    status: 'publicado',
+  },
+  {
     id: 'aprende-teoria-musical-jugando',
     slug: 'aprende-teoria-musical-jugando',
     title: 'Aprender teoría musical jugando: descubre una forma divertida de aprender música con Cadencia',
@@ -376,7 +482,7 @@ export const SEO_ARTICLES: SeoArticle[] = [
     publishedAt: '2026-12-06',
     readingTime: '16 min de lectura',
     content: MAIN_ARTICLE,
-    related: ['como-leer-partituras', 'como-entrenar-el-oido-musical', 'que-es-el-pentagrama'],
+    related: ['como-leer-partituras', 'como-entrenar-el-oido-musical', 'que-es-el-pentagrama', 'guia'],
     status: 'publicado',
   },
   {
@@ -410,7 +516,7 @@ Una forma eficaz de aprender es elegir una nota de referencia, localizarla y con
 
 El modo **Lectura de Partitura** presenta ejercicios adaptativos para que empieces con posiciones sencillas y avances hacia notas más variadas. [Comienza a practicar lectura musical](https://cadencia-online.netlify.app/).
 `,
-    related: ['aprende-teoria-musical-jugando', 'reconocer-notas-musicales', 'que-es-el-pentagrama'],
+    related: ['aprende-teoria-musical-jugando', 'reconocer-notas-musicales', 'que-es-el-pentagrama', 'guia'],
     status: 'publicado',
   },
   {
@@ -443,7 +549,7 @@ La práctica debe ser breve y frecuente. Cinco minutos de escucha concentrada pu
 
 El modo **Entrenamiento Auditivo** propone notas, direcciones, intervalos y acordes según tu progreso. [Entrena tu oído musical en Cadencia](https://cadencia-online.netlify.app/).
 `,
-    related: ['aprende-teoria-musical-jugando', 'reconocer-notas-musicales'],
+    related: ['aprende-teoria-musical-jugando', 'reconocer-notas-musicales', 'guia'],
     status: 'publicado',
   },
   {
@@ -474,7 +580,7 @@ El sostenido **♯** sube una nota medio tono, el bemol **♭** la baja y el bec
 
 [Practica el reconocimiento de notas con Cadencia](https://cadencia-online.netlify.app/).
 `,
-    related: ['como-leer-partituras', 'que-es-el-pentagrama', 'aprende-teoria-musical-jugando'],
+    related: ['como-leer-partituras', 'que-es-el-pentagrama', 'aprende-teoria-musical-jugando', 'guia'],
     status: 'publicado',
   },
   {

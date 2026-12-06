@@ -6,7 +6,6 @@ import type { Profile, ModuleProgress } from '@/lib/progress';
 import type { ModuleKey } from '@/lib/difficulty';
 import { Dashboard } from '@/components/Dashboard';
 import { ModuleView } from '@/components/ModuleView';
-import { TheoryGuide } from '@/components/TheoryGuide';
 import { TheoryLibrary } from '@/components/TheoryLibrary';
 import { ArticleView } from '@/components/ArticleView';
 import { SeoAdminPanel } from '@/components/SeoAdminPanel';
@@ -16,7 +15,6 @@ import { ContactPage, AboutPage, PrivacyPage, TermsPage } from '@/components/Inf
 type View =
   | { kind: 'dashboard' }
   | { kind: 'module'; module: ModuleKey }
-  | { kind: 'guide' }
   | { kind: 'library' }
   | { kind: 'article'; slug: string }
   | { kind: 'admin' }
@@ -28,7 +26,6 @@ type View =
 function viewFromPath(pathname: string): View {
   const path = pathname.replace(/\/$/, '');
   if (path === '/teoria') return { kind: 'library' };
-  if (path === '/guia' || path === '/teoria-guia') return { kind: 'guide' };
   if (path.startsWith('/admin')) return { kind: 'admin' };
   const articleMatch = path.match(/^\/teoria\/([a-z0-9-]+)$/);
   if (articleMatch && getPublishedArticles().some((a) => a.slug === articleMatch[1])) {
@@ -40,7 +37,6 @@ function viewFromPath(pathname: string): View {
 function pathForView(view: View): string {
   switch (view.kind) {
     case 'dashboard': return '/';
-    case 'guide': return '/guia';
     case 'library': return '/teoria';
     case 'article': return `/teoria/${view.slug}`;
     case 'admin': return '/admin/seo';
@@ -50,7 +46,6 @@ function pathForView(view: View): string {
 
 function titleForView(view: View): string {
   switch (view.kind) {
-    case 'guide': return 'Guía de Teoría Musical Gratis | Cadencia';
     case 'library': return 'Biblioteca de Teoría Musical Gratis | Cadencia';
     case 'article': {
       const article = getPublishedArticles().find((a) => a.slug === view.slug);
@@ -142,7 +137,6 @@ function App() {
   const footerLinks: { label: string; icon: React.ReactNode; view: View }[] = [
     { label: 'Inicio', icon: <Home className="h-4 w-4" />, view: { kind: 'dashboard' } },
     { label: 'Biblioteca de Teoría', icon: <BookOpen className="h-4 w-4" />, view: { kind: 'library' } },
-    { label: 'Guía de Teoría', icon: <BookOpen className="h-4 w-4" />, view: { kind: 'guide' } },
     { label: 'Sobre Nosotros', icon: <Info className="h-4 w-4" />, view: { kind: 'about' } },
     { label: 'Contacto', icon: <Mail className="h-4 w-4" />, view: { kind: 'contact' } },
     { label: 'Política de Privacidad', icon: <Shield className="h-4 w-4" />, view: { kind: 'privacy' } },
@@ -217,20 +211,18 @@ function App() {
 
       {/* Main */}
       <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-        {loading && view.kind !== 'guide' && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
+        {loading && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
           <div className="flex flex-col items-center justify-center py-32 text-slate-400">
             <Loader2 className="h-8 w-8 animate-spin text-amber-400" />
             <p className="mt-3 text-sm">Cargando tu estudio…</p>
           </div>
         )}
 
-        {error && !loading && view.kind !== 'guide' && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
+        {error && !loading && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
           <div className="card p-6 text-center">
             <p className="text-rose-300">{error}</p>
           </div>
         )}
-
-        {view.kind === 'guide' && <TheoryGuide onBack={() => handleViewChange({ kind: 'dashboard' })} />}
 
         {view.kind === 'library' && (
           <TheoryLibrary
@@ -268,7 +260,7 @@ function App() {
           />
         )}
 
-        {!loading && !error && profile && progress && view.kind !== 'guide' && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
+        {!loading && !error && profile && progress && view.kind !== 'library' && view.kind !== 'article' && view.kind !== 'admin' && (
           <>
             {view.kind === 'dashboard' && (
               <Dashboard
@@ -284,7 +276,7 @@ function App() {
                 progress={progress[view.module]}
                 onBack={() => handleViewChange({ kind: 'dashboard' })}
                 onUpdated={handleUpdated}
-                onOpenGuide={() => handleViewChange({ kind: 'guide' })}
+                onOpenGuide={() => openArticle('guia')}
               />
             )}
             {view.kind === 'about' && <AboutPage />}
